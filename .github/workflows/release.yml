@@ -23,13 +23,14 @@ jobs:
           arch: x64
 
       - name: Setup Qt 6.8.3
+        id: install-qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
           host: 'windows'
           target: 'desktop'
           arch: 'win64_msvc2022_64'
-          modules: 'qtsvg qtimageformats'
+          modules: 'qtimageformats'
 
       - name: Cache vcpkg binary archives
         uses: actions/cache@v4
@@ -55,7 +56,10 @@ jobs:
       - name: Configure with CMake
         shell: pwsh
         run: |
-          $vcpkgToolchain = "$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          $vcpkgRoot = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } else { $env:VCPKG_INSTALLATION_ROOT }
+          if (-not $vcpkgRoot) { throw "VCPKG_ROOT / VCPKG_INSTALLATION_ROOT is not set." }
+          $env:PATH = "$vcpkgRoot;$env:PATH"
+          $vcpkgToolchain = "$vcpkgRoot/scripts/buildsystems/vcpkg.cmake"
           cmake -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_TOOLCHAIN_FILE="$vcpkgToolchain" `
@@ -71,7 +75,8 @@ jobs:
       - name: Run core unit tests
         shell: pwsh
         run: |
-          $env:PATH = "$env:Qt6_DIR\bin;$PWD\build\vcpkg_installed\x64-windows\bin;$env:PATH"
+          $qtBin = if ("${{ steps.install-qt.outputs.qt_dir }}") { "${{ steps.install-qt.outputs.qt_dir }}\bin" } else { "$env:Qt6_DIR\bin" }
+          $env:PATH = "$qtBin;$PWD\build\vcpkg_installed\x64-windows\bin;$env:PATH"
           ctest --test-dir build -R "testentrylinks|testentrytemplates|testentrysearcher|testkdbx4" --output-on-failure -j 2
 
       - name: Package Portable ZIP
