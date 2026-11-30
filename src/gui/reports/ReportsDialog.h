@@ -28,6 +28,7 @@ class Group;
 class QTabWidget;
 class ReportsPageHealthcheck;
 class ReportsPageHibp;
+class ReportsPageLinks;
 class ReportsPageStatistics;
 #ifdef KPXC_FEATURE_BROWSER
 class ReportsPageBrowserStatistics;
@@ -80,6 +81,7 @@ private:
     const QScopedPointer<Ui::ReportsDialog> m_ui;
     const QSharedPointer<ReportsPageHealthcheck> m_healthPage;
     const QSharedPointer<ReportsPageHibp> m_hibpPage;
+    const QSharedPointer<ReportsPageLinks> m_linksPage;
     const QSharedPointer<ReportsPageStatistics> m_statPage;
 #ifdef KPXC_FEATURE_BROWSER
     const QSharedPointer<ReportsPageBrowserStatistics> m_browserStatPage;

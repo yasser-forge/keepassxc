@@ -33,6 +33,7 @@
 
 #include "autotype/AutoType.h"
 #include "core/AsyncTask.h"
+#include "core/EntryLinks.h"
 #include "core/EntrySearcher.h"
 #include "core/Merger.h"
 #include "core/Tools.h"
@@ -41,6 +42,7 @@
 #include "gui/DatabaseOpenDialog.h"
 #include "gui/DatabaseOpenWidget.h"
 #include "gui/EntryPreviewWidget.h"
+#include "gui/entry/EntryLinkDialog.h"
 #include "gui/FileDialog.h"
 #include "gui/GuiTools.h"
 #include "gui/MainWindow.h"
@@ -205,6 +207,7 @@ DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     connect(m_previewSplitter, SIGNAL(splitterMoved(int,int)), SIGNAL(splitterSizesChanged()));
     connect(this, SIGNAL(currentModeChanged(DatabaseWidget::Mode)), m_previewView, SLOT(setDatabaseMode(DatabaseWidget::Mode)));
     connect(m_previewView, SIGNAL(entryUrlActivated(Entry*)), SLOT(openUrlForEntry(Entry*)));
+    connect(m_previewView, SIGNAL(entryLinkActivated(Entry*)), SLOT(navigateToEntry(Entry*)));
     connect(m_previewView, SIGNAL(copyTextRequested(const QString&)), SLOT(setClipboardTextAndMinimize(const QString&)));
     connect(m_entryView, SIGNAL(viewStateChanged()), SIGNAL(entryViewStateChanged()));
     connect(m_groupView, SIGNAL(groupSelectionChanged()), SLOT(onGroupChanged()));
@@ -457,6 +460,11 @@ void DatabaseWidget::emitCurrentModeChanged()
 
 void DatabaseWidget::createEntry()
 {
+    createEntryFromTemplate(EntryTemplateId::Standard);
+}
+
+void DatabaseWidget::createEntryFromTemplate(EntryTemplateId templateId)
+{
     Q_ASSERT(m_groupView->currentGroup());
     if (!m_groupView->currentGroup()) {
         return;
@@ -465,9 +473,12 @@ void DatabaseWidget::createEntry()
     m_newEntry.reset(new Entry());
 
     m_newEntry->setUuid(QUuid::createUuid());
-    m_newEntry->setUsername(m_db->metadata()->defaultUserName());
+    if (templateId == EntryTemplateId::Standard) {
+        m_newEntry->setUsername(m_db->metadata()->defaultUserName());
+    }
     m_newParent = m_groupView->currentGroup();
     m_newParent->applyGroupIconOnCreateTo(m_newEntry.data());
+    EntryTemplates::applyTemplateToEntry(m_newEntry.data(), templateId);
     switchToEntryEdit(m_newEntry.data(), true);
 }
 
@@ -1259,6 +1270,46 @@ void DatabaseWidget::switchToMainView(bool previousDialogAccepted)
         // Workaround: ensure entries are focused so search doesn't reset
         m_entryView->setFocus();
     }
+
+    if (previousDialogAccepted) {
+        m_previewView->refresh();
+    }
+}
+
+void DatabaseWidget::navigateToEntry(Entry* entry)
+{
+    if (!entry || !entry->group()) {
+        return;
+    }
+    endSearch();
+    m_groupView->setCurrentGroup(entry->group());
+    m_entryView->setCurrentEntry(entry);
+}
+
+void DatabaseWidget::quickLinkCurrentEntry()
+{
+    Entry* entry = currentSelectedEntry();
+    if (!entry || entry->isRecycled() || !m_db) {
+        return;
+    }
+
+    EntryLinkDialog dialog(m_db.data(), entry, {}, this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    const EntryLink newLink = dialog.entryLink();
+    if (!newLink.isValid()) {
+        return;
+    }
+
+    QList<EntryLink> links = EntryLinks::fromEntry(entry);
+    links.append(newLink);
+
+    entry->beginUpdate();
+    EntryLinks::saveToCustomData(entry->customData(), links);
+    entry->endUpdate();
+    m_previewView->refresh();
 }
 
 void DatabaseWidget::switchToHistoryView(Entry* entry)

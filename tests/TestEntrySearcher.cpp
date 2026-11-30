@@ -17,6 +17,8 @@
  */
 
 #include "TestEntrySearcher.h"
+#include "core/EntryLinks.h"
+#include "core/EntryTemplates.h"
 #include "core/Group.h"
 #include "core/Tools.h"
 #include "core/Totp.h"
@@ -449,4 +451,56 @@ void TestEntrySearcher::testTotpSearch()
     QVERIFY(m_searchResult.contains(entry1));
     QVERIFY(!m_searchResult.contains(entry2));
     QVERIFY(!m_searchResult.contains(entry3));
+}
+
+void TestEntrySearcher::testTemplateAndLinkSearch()
+{
+    auto cardEntry = new Entry();
+    cardEntry->setGroup(m_rootGroup);
+    cardEntry->setUuid(QUuid::createUuid());
+    cardEntry->setTitle(QStringLiteral("Corporate Card"));
+    EntryTemplates::applyTemplateToEntry(cardEntry, EntryTemplateId::CreditCard);
+
+    auto serviceEntry = new Entry();
+    serviceEntry->setGroup(m_rootGroup);
+    serviceEntry->setUuid(QUuid::createUuid());
+    serviceEntry->setTitle(QStringLiteral("Cloud Provider"));
+
+    EntryLink cardLink;
+    cardLink.type = EntryLink::Type::Entry;
+    cardLink.targetUuid = cardEntry->uuid();
+    cardLink.label = QStringLiteral("Primary Billing Card");
+    cardLink.relation = QStringLiteral("Payment");
+    EntryLinks::saveToCustomData(serviceEntry->customData(), {cardLink});
+
+    // template: and te: filters
+    m_searchResult = m_entrySearcher.search(QStringLiteral("template:credit_card"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(cardEntry));
+
+    m_searchResult = m_entrySearcher.search(QStringLiteral("te:credit"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(cardEntry));
+
+    m_searchResult = m_entrySearcher.search(QStringLiteral("template:standard"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(serviceEntry));
+
+    // link: and l: filters
+    m_searchResult = m_entrySearcher.search(QStringLiteral("link:Payment"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(serviceEntry));
+
+    m_searchResult = m_entrySearcher.search(QStringLiteral("l:Billing"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(serviceEntry));
+
+    m_searchResult = m_entrySearcher.search(QStringLiteral("link:") + Tools::uuidToHex(cardEntry->uuid()), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(serviceEntry));
+
+    // unprefixed search also matches outgoing link label/relation
+    m_searchResult = m_entrySearcher.search(QStringLiteral("Primary Billing"), m_rootGroup);
+    QCOMPARE(m_searchResult.count(), 1);
+    QVERIFY(m_searchResult.contains(serviceEntry));
 }

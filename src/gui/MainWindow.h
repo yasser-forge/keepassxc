@@ -136,6 +136,7 @@ private slots:
     void updateLastDatabasesMenu();
     void updateCopyAttributesMenu();
     void updateSetTagsMenu();
+    void updateEntryLinksMenu();
     void showEntryContextMenu(const QPoint& globalPos);
     void showGroupContextMenu(const QPoint& globalPos);
     void applySettingsChanges();
@@ -179,6 +180,8 @@ private:
     QPointer<QAction> m_searchWidgetAction;
     QPointer<QMenu> m_entryContextMenu;
     QPointer<QMenu> m_entryNewContextMenu;
+    QPointer<QMenu> m_entryLinksMenu;
+    QPointer<QMenu> m_newFromTemplateMenu;
     QPointer<QActionGroup> m_lastDatabasesActions;
     QPointer<QActionGroup> m_copyAdditionalAttributeActions;
     QPointer<QActionGroup> m_setTagsMenuActions;

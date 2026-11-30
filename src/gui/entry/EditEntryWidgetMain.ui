@@ -316,6 +316,29 @@
       </item>
      </layout>
     </item>
+    <item row="4" column="0">
+     <widget class="QLabel" name="templateLabel">
+      <property name="text">
+       <string>&amp;Template:</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>
+      </property>
+      <property name="buddy">
+       <cstring>templateWidget</cstring>
+      </property>
+     </widget>
+    </item>
+    <item row="4" column="1">
+     <widget class="EntryTemplateWidget" name="templateWidget" native="true">
+      <property name="focusPolicy">
+       <enum>Qt::StrongFocus</enum>
+      </property>
+      <property name="accessibleName">
+       <string>Entry template</string>
+      </property>
+     </widget>
+    </item>
     <item row="5" column="0">
      <widget class="QLabel" name="tagsLabel">
       <property name="text">
@@ -326,6 +349,29 @@
       </property>
       <property name="buddy">
        <cstring>tagsList</cstring>
+      </property>
+     </widget>
+    </item>
+    <item row="6" column="0">
+     <widget class="QLabel" name="linksLabel">
+      <property name="text">
+       <string>Lin&amp;ked:</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>
+      </property>
+      <property name="buddy">
+       <cstring>linksWidget</cstring>
+      </property>
+     </widget>
+    </item>
+    <item row="6" column="1">
+     <widget class="EntryLinksWidget" name="linksWidget" native="true">
+      <property name="focusPolicy">
+       <enum>Qt::StrongFocus</enum>
+      </property>
+      <property name="accessibleName">
+       <string>Linked services and entries</string>
       </property>
      </widget>
     </item>
@@ -364,6 +410,18 @@
    <header>gui/PasswordWidget.h</header>
    <container>1</container>
   </customwidget>
+  <customwidget>
+   <class>EntryLinksWidget</class>
+   <extends>QWidget</extends>
+   <header>gui/entry/EntryLinksWidget.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>EntryTemplateWidget</class>
+   <extends>QWidget</extends>
+   <header>gui/entry/EntryTemplateWidget.h</header>
+   <container>1</container>
+  </customwidget>
  </customwidgets>
  <tabstops>
   <tabstop>titleEdit</tabstop>
@@ -371,7 +429,9 @@
   <tabstop>passwordEdit</tabstop>
   <tabstop>urlEdit</tabstop>
   <tabstop>fetchFaviconButton</tabstop>
+  <tabstop>templateWidget</tabstop>
   <tabstop>tagsList</tabstop>
+  <tabstop>linksWidget</tabstop>
   <tabstop>expireCheck</tabstop>
   <tabstop>expireDatePicker</tabstop>
   <tabstop>expirePresets</tabstop>

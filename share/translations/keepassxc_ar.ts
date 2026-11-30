@@ -3498,6 +3498,18 @@ Would you like to correct it?</source>
         <source>&amp;Expires:</source>
         <translation>تنتهي الصلاحية:</translation>
     </message>
+    <message>
+        <source>&amp;Template:</source>
+        <translation>&amp;القالب:</translation>
+    </message>
+    <message>
+        <source>Entry template</source>
+        <translation>قالب المدخل</translation>
+    </message>
+    <message>
+        <source>Lin&amp;ked:</source>
+        <translation>مرتب&amp;ط بـ:</translation>
+    </message>
 </context>
 <context>
     <name>EditEntryWidgetSSHAgent</name>
@@ -4542,6 +4554,26 @@ Would you like to overwrite the existing attachment?</source>
     <message>
         <source>Double click to copy to clipboard</source>
         <translation>انقر نقرتان للنسخ إلى الحافظة</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>مرتبط بـ</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>الروابط</translation>
+    </message>
+    <message>
+        <source>Links (%1)</source>
+        <translation>الروابط (%1)</translation>
+    </message>
+    <message>
+        <source>Text service</source>
+        <translation>خدمة نصية</translation>
+    </message>
+    <message>
+        <source>Double-click to open linked entry</source>
+        <translation>انقر نقراً مزدوجاً لفتح المدخل المرتبط</translation>
     </message>
 </context>
 <context>
@@ -6512,6 +6544,34 @@ This version is not meant for production use.</source>
     <message numerus="yes">
         <source>Permanently delete the selected entry(s)</source>
         <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>الروابط</translation>
+    </message>
+    <message>
+        <source>New from Template</source>
+        <translation>جديد من قالب</translation>
+    </message>
+    <message>
+        <source>Developer &amp; IT</source>
+        <translation>المطورون وتقنية المعلومات</translation>
+    </message>
+    <message>
+        <source>Personal &amp; Records</source>
+        <translation>السجلات والشخصية</translation>
+    </message>
+    <message>
+        <source>No Linked Entries</source>
+        <translation>لا توجد مدخلات مرتبطة</translation>
+    </message>
+    <message>
+        <source>Link to...</source>
+        <translation>ربط بـ...</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>نسخ</translation>
     </message>
 </context>
 <context>
@@ -9473,6 +9533,318 @@ This option is deprecated, use --set-key-file instead.</source>
         <source>Confirm Replace Entry References</source>
         <translation type="unfinished"/>
     </message>
+    <message>
+        <source>Links &amp; Recovery</source>
+        <translation>الروابط والاسترداد</translation>
+    </message>
+    <message>
+        <source>Standard Login</source>
+        <translation>إدخال عادي (تسجيل دخول)</translation>
+    </message>
+    <message>
+        <source>Credit / Debit Card</source>
+        <translation>بطاقة ائتمان / خصم</translation>
+    </message>
+    <message>
+        <source>Cardholder Name</source>
+        <translation>اسم حامل البطاقة</translation>
+    </message>
+    <message>
+        <source>Full name on card</source>
+        <translation>الاسم الكامل على البطاقة</translation>
+    </message>
+    <message>
+        <source>Card Number</source>
+        <translation>رقم البطاقة</translation>
+    </message>
+    <message>
+        <source>Brand / Network</source>
+        <translation>العلامة / الشبكة</translation>
+    </message>
+    <message>
+        <source>Visa, Mastercard, ...</source>
+        <translation>Visa، Mastercard، ...</translation>
+    </message>
+    <message>
+        <source>Expiration (MM/YY)</source>
+        <translation>تاريخ الانتهاء (MM/YY)</translation>
+    </message>
+    <message>
+        <source>CVV / Security Code</source>
+        <translation>رمز الأمان (CVV)</translation>
+    </message>
+    <message>
+        <source>PIN</source>
+        <translation>الرمز السري (PIN)</translation>
+    </message>
+    <message>
+        <source>Bank Account</source>
+        <translation>حساب بنكي</translation>
+    </message>
+    <message>
+        <source>Bank Name</source>
+        <translation>اسم البنك</translation>
+    </message>
+    <message>
+        <source>Name of bank</source>
+        <translation>اسم المصرف</translation>
+    </message>
+    <message>
+        <source>Account Holder</source>
+        <translation>صاحب الحساب</translation>
+    </message>
+    <message>
+        <source>Full name on account</source>
+        <translation>الاسم الكامل في الحساب</translation>
+    </message>
+    <message>
+        <source>Account Type</source>
+        <translation>نوع الحساب</translation>
+    </message>
+    <message>
+        <source>Checking, Savings, ...</source>
+        <translation>جاري، توفير، ...</translation>
+    </message>
+    <message>
+        <source>Account Number</source>
+        <translation>رقم الحساب</translation>
+    </message>
+    <message>
+        <source>IBAN</source>
+        <translation>رقم الحساب الدولي (IBAN)</translation>
+    </message>
+    <message>
+        <source>SWIFT / BIC</source>
+        <translation>رمز SWIFT / BIC</translation>
+    </message>
+    <message>
+        <source>Routing / Branch Code</source>
+        <translation>رمز الفرع / التوجيه</translation>
+    </message>
+    <message>
+        <source>PIN / Phone Banking</source>
+        <translation>الرمز السري / الهاتف المصرفي</translation>
+    </message>
+    <message>
+        <source>Identity / Document</source>
+        <translation>هوية / وثيقة رسمية</translation>
+    </message>
+    <message>
+        <source>Full Name</source>
+        <translation>الاسم الكامل</translation>
+    </message>
+    <message>
+        <source>Document Type</source>
+        <translation>نوع الوثيقة</translation>
+    </message>
+    <message>
+        <source>Passport, National ID, Driver's License...</source>
+        <translation>جواز سفر، بطاقة هوية، رخصة قيادة...</translation>
+    </message>
+    <message>
+        <source>Document Number</source>
+        <translation>رقم الوثيقة</translation>
+    </message>
+    <message>
+        <source>Issue Date</source>
+        <translation>تاريخ الإصدار</translation>
+    </message>
+    <message>
+        <source>Expiry Date</source>
+        <translation>تاريخ الانتهاء</translation>
+    </message>
+    <message>
+        <source>Nationality / Issuer</source>
+        <translation>الجنسية / جهة الإصدار</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>الهاتف</translation>
+    </message>
+    <message>
+        <source>Email</source>
+        <translation>البريد الإلكتروني</translation>
+    </message>
+    <message>
+        <source>Company / Organization</source>
+        <translation>الشركة / المؤسسة</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Street, City, Country...</source>
+        <translation>الشارع، المدينة، الدولة...</translation>
+    </message>
+    <message>
+        <source>Secure Note / Recovery Codes</source>
+        <translation>ملاحظة آمنة / رموز استرداد</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>التصنيف</translation>
+    </message>
+    <message>
+        <source>2FA Backup, Seed Phrase, Secret...</source>
+        <translation>رموز تحقق ثنائي، عبارة استرداد، سر...</translation>
+    </message>
+    <message>
+        <source>Recovery Codes / Secret</source>
+        <translation>رموز الاسترداد / النص السري</translation>
+    </message>
+    <message>
+        <source>Paste sensitive codes or text here...</source>
+        <translation>الصق الرموز أو النصوص الحساسة هنا...</translation>
+    </message>
+    <message>
+        <source>Wi-Fi / Router</source>
+        <translation>شبكة Wi-Fi / راوتر</translation>
+    </message>
+    <message>
+        <source>Network Name (SSID)</source>
+        <translation>اسم الشبكة (SSID)</translation>
+    </message>
+    <message>
+        <source>Wi-Fi Password</source>
+        <translation>كلمة مرور Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Security Type</source>
+        <translation>نوع الأمان</translation>
+    </message>
+    <message>
+        <source>WPA3, WPA2...</source>
+        <translation>WPA3، WPA2...</translation>
+    </message>
+    <message>
+        <source>Router IP / Admin URL</source>
+        <translation>عنوان الراوتر / صفحة الإدارة</translation>
+    </message>
+    <message>
+        <source>Router Admin Password</source>
+        <translation>كلمة مرور إدارة الراوتر</translation>
+    </message>
+    <message>
+        <source>API Credential</source>
+        <translation>بيانات اعتماد API</translation>
+    </message>
+    <message>
+        <source>Provider / Service</source>
+        <translation>المزوّد / الخدمة</translation>
+    </message>
+    <message>
+        <source>OpenAI, AWS, GitHub...</source>
+        <translation>OpenAI، AWS، GitHub...</translation>
+    </message>
+    <message>
+        <source>API Key / Client ID</source>
+        <translation>مفتاح API / معرّف العميل</translation>
+    </message>
+    <message>
+        <source>API Secret / Token</source>
+        <translation>سر API / الرمز المميز</translation>
+    </message>
+    <message>
+        <source>Endpoint / Scope</source>
+        <translation>نقطة النهاية / النطاق</translation>
+    </message>
+    <message>
+        <source>Token Expiry</source>
+        <translation>انتهاء صلاحية الرمز</translation>
+    </message>
+    <message>
+        <source>Server / Database</source>
+        <translation>خادم / قاعدة بيانات</translation>
+    </message>
+    <message>
+        <source>Host / IP</source>
+        <translation>المضيف / عنوان IP</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>المنفذ</translation>
+    </message>
+    <message>
+        <source>22, 5432, 3306...</source>
+        <translation>22، 5432، 3306...</translation>
+    </message>
+    <message>
+        <source>Database / Service</source>
+        <translation>قاعدة البيانات / الخدمة</translation>
+    </message>
+    <message>
+        <source>Software License</source>
+        <translation>ترخيص برمجي</translation>
+    </message>
+    <message>
+        <source>Software Name</source>
+        <translation>اسم البرنامج</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>الإصدار</translation>
+    </message>
+    <message>
+        <source>License Key</source>
+        <translation>مفتاح الترخيص</translation>
+    </message>
+    <message>
+        <source>Registered Email</source>
+        <translation>البريد المسجل</translation>
+    </message>
+    <message>
+        <source>Purchase / Renewal Date</source>
+        <translation>تاريخ الشراء / التجديد</translation>
+    </message>
+    <message>
+        <source>Membership / Subscription</source>
+        <translation>عضوية / اشتراك</translation>
+    </message>
+    <message>
+        <source>Organization / Club</source>
+        <translation>المؤسسة / النادي</translation>
+    </message>
+    <message>
+        <source>Member ID</source>
+        <translation>رقم العضوية</translation>
+    </message>
+    <message>
+        <source>Renewal / Expiry Date</source>
+        <translation>تاريخ التجديد / الانتهاء</translation>
+    </message>
+    <message>
+        <source>Support Phone</source>
+        <translation>هاتف الدعم</translation>
+    </message>
+    <message>
+        <source>Medical Record / Insurance</source>
+        <translation>سجل طبي / تأمين</translation>
+    </message>
+    <message>
+        <source>Insurer / Clinic</source>
+        <translation>شركة التأمين / العيادة</translation>
+    </message>
+    <message>
+        <source>Policy / Patient ID</source>
+        <translation>رقم البوليصة / الملف الطبي</translation>
+    </message>
+    <message>
+        <source>Blood Type</source>
+        <translation>فصيلة الدم</translation>
+    </message>
+    <message>
+        <source>O+, A-, ...</source>
+        <translation>O+، A-، ...</translation>
+    </message>
+    <message>
+        <source>Emergency Contact</source>
+        <translation>جهة اتصال الطوارئ</translation>
+    </message>
+    <message>
+        <source>Allergies / Medications</source>
+        <translation>الحساسية / الأدوية</translation>
+    </message>
 </context>
 <context>
     <name>QtIOCompressor</name>
@@ -10778,6 +11150,230 @@ Example: JBSWY3DPEHPK3PXP</source>
         <source>Unknown</source>
         <comment>Unknown hardware key name</comment>
         <translation type="unfinished"/>
+    </message>
+</context>
+<context>
+    <name>EntryTemplateWidget</name>
+    <message>
+        <source>Show / hide %1</source>
+        <translation>إظهار / إخفاء %1</translation>
+    </message>
+    <message>
+        <source>Sync Expiry</source>
+        <translation>مزامنة الانتهاء</translation>
+    </message>
+    <message>
+        <source>Set the entry expiration date from this field</source>
+        <translation>تعيين تاريخ انتهاء صلاحية المدخل من هذا الحقل</translation>
+    </message>
+</context>
+<context>
+    <name>EntryLinkDialog</name>
+    <message>
+        <source>Choose an entry</source>
+        <translation>اختر مدخلاً</translation>
+    </message>
+    <message>
+        <source>Type a service name</source>
+        <translation>اكتب اسم خدمة</translation>
+    </message>
+    <message>
+        <source>Edit Link</source>
+        <translation>تعديل الرابط</translation>
+    </message>
+    <message>
+        <source>Add Link</source>
+        <translation>إضافة رابط</translation>
+    </message>
+    <message>
+        <source>Link type:</source>
+        <translation>نوع الرابط:</translation>
+    </message>
+    <message>
+        <source>Filter by title, username, or group...</source>
+        <translation>تصفية حسب العنوان أو اسم المستخدم أو المجموعة...</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>اسم المستخدم</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>المجموعة</translation>
+    </message>
+    <message>
+        <source>e.g., Bank account, Instagram, Recovery phone...</source>
+        <translation>مثال: حساب بنكي، إنستغرام، هاتف استرداد...</translation>
+    </message>
+    <message>
+        <source>Service name:</source>
+        <translation>اسم الخدمة:</translation>
+    </message>
+    <message>
+        <source>e.g., Login email, Recovery email, 2FA, Bank...</source>
+        <translation>مثال: بريد تسجيل الدخول، بريد الاسترداد، تحقق ثنائي، بنك...</translation>
+    </message>
+    <message>
+        <source>Role / Note:</source>
+        <translation>الدور / الملاحظة:</translation>
+    </message>
+</context>
+<context>
+    <name>EntryLinksWidget</name>
+    <message>
+        <source>Missing</source>
+        <translation>مفقود</translation>
+    </message>
+    <message>
+        <source>Recycle Bin</source>
+        <translation>سلة المهملات</translation>
+    </message>
+    <message>
+        <source>Share source username dynamically ({REF})</source>
+        <translation>مشاركة اسم مستخدم المصدر تلقائياً ({REF})</translation>
+    </message>
+    <message>
+        <source>Create Entry from Service</source>
+        <translation>إنشاء مدخل من الخدمة</translation>
+    </message>
+    <message>
+        <source>Title:</source>
+        <translation>العنوان:</translation>
+    </message>
+    <message>
+        <source>Group:</source>
+        <translation>المجموعة:</translation>
+    </message>
+    <message>
+        <source>Username:</source>
+        <translation>اسم المستخدم:</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>كلمة المرور:</translation>
+    </message>
+    <message>
+        <source>URL:</source>
+        <translation>الرابط:</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>Create Entry...</source>
+        <translation>إنشاء مدخل...</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+    <message>
+        <source>Service name or search an entry...</source>
+        <translation>اسم الخدمة أو ابحث عن مدخل...</translation>
+    </message>
+    <message>
+        <source>Pick an entry from the database...</source>
+        <translation>اختر مدخلاً من قاعدة البيانات...</translation>
+    </message>
+    <message>
+        <source>Role (e.g. Login, Recovery, Bank...)</source>
+        <translation>الدور (مثل: تسجيل دخول، استرداد، بنك...)</translation>
+    </message>
+    <message>
+        <source>Convert the selected text service into a real database entry</source>
+        <translation>تحويل الخدمة النصية المحددة إلى مدخل فعلي في قاعدة البيانات</translation>
+    </message>
+    <message>
+        <source>Account / Service</source>
+        <translation>الحساب / الخدمة</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>التفاصيل</translation>
+    </message>
+    <message>
+        <source>Role</source>
+        <translation>الدور</translation>
+    </message>
+    <message>
+        <source>Edit...</source>
+        <translation>تعديل...</translation>
+    </message>
+    <message>
+        <source>Use as Username ({REF})</source>
+        <translation>استخدام كاسم مستخدم ({REF})</translation>
+    </message>
+    <message>
+        <source>Text service</source>
+        <translation>خدمة نصية</translation>
+    </message>
+    <message>
+        <source>Linked from %1</source>
+        <translation>مرتبط من %1</translation>
+    </message>
+    <message>
+        <source>from %1</source>
+        <translation>من %1</translation>
+    </message>
+    <message>
+        <source>Added inside &quot;%1&quot;. Edit that entry to change or remove this link.</source>
+        <translation>أُضيف داخل &quot;%1&quot;. عدّل ذلك المدخل لتغيير هذا الرابط أو إزالته.</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetLinks</name>
+    <message>
+        <source>Linked Entries (Dependency Impact)</source>
+        <translation>المدخلات المرتبطة (أثر الاعتمادية)</translation>
+    </message>
+    <message>
+        <source>Entries Without Links</source>
+        <translation>مدخلات بدون روابط</translation>
+    </message>
+    <message>
+        <source>All Active Entries</source>
+        <translation>جميع المدخلات النشطة</translation>
+    </message>
+    <message>
+        <source>Filter by title, username, group, or role...</source>
+        <translation>تصفية حسب العنوان أو اسم المستخدم أو المجموعة أو الدور...</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>المجموعة</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>اسم المستخدم</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>الروابط</translation>
+    </message>
+    <message>
+        <source>Roles</source>
+        <translation>الأدوار</translation>
+    </message>
+    <message>
+        <source>Linked entries: %1  |  Without links: %2</source>
+        <translation>المدخلات المرتبطة: %1  |  بدون روابط: %2</translation>
+    </message>
+    <message>
+        <source>Highest dependency: %1 (%2)</source>
+        <translation>أعلى اعتمادية: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Double-click to edit this entry</source>
+        <translation>انقر نقراً مزدوجاً لتعديل هذا المدخل</translation>
     </message>
 </context>
 </TS>

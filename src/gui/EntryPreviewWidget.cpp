@@ -22,6 +22,8 @@
 #include "Application.h"
 #include "core/Clock.h"
 #include "core/Config.h"
+#include "core/EntryLinks.h"
+#include "core/EntryTemplates.h"
 #include "core/Totp.h"
 #include "gui/Font.h"
 #include "gui/Icons.h"
@@ -30,6 +32,7 @@
 
 #include <QScrollBar>
 #include <QTabWidget>
+#include <QUrl>
 namespace
 {
     constexpr int GeneralTabIndex = 0;
@@ -86,6 +89,49 @@ EntryPreviewWidget::EntryPreviewWidget(QWidget* parent)
         auto userData = item->data(Qt::UserRole);
         if (userData.isValid()) {
             emit copyTextRequested(userData.toString());
+        }
+    });
+
+    connect(m_ui->entryTemplateTable, &QTableWidget::itemDoubleClicked, this, [this](QTableWidgetItem* item) {
+        auto userData = item->data(Qt::UserRole);
+        if (userData.isValid()) {
+            emit copyTextRequested(userData.toString());
+        }
+    });
+
+    connect(m_ui->entryLinksLabel, &QLabel::linkActivated, this, [this](const QString& link) {
+        if (!m_currentEntry || !m_currentEntry->database()) {
+            return;
+        }
+        if (link.startsWith(QStringLiteral("entry:"))) {
+            const QUuid uuid = QUuid::fromString(link.mid(6));
+            if (!uuid.isNull()) {
+                if (Entry* target = m_currentEntry->database()->rootGroup()->findEntryByUuid(uuid, true)) {
+                    emit entryLinkActivated(target);
+                }
+            }
+        } else if (link.startsWith(QStringLiteral("copy:"))) {
+            const QString text = QUrl::fromPercentEncoding(link.mid(5).toUtf8());
+            if (!text.isEmpty()) {
+                emit copyTextRequested(text);
+            }
+        }
+    });
+
+    connect(m_ui->entryLinksTree, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* item, int) {
+        if (!item || !m_currentEntry || !m_currentEntry->database()) {
+            return;
+        }
+        const QUuid uuid = item->data(0, Qt::UserRole).toUuid();
+        if (!uuid.isNull()) {
+            if (Entry* target = m_currentEntry->database()->rootGroup()->findEntryByUuid(uuid, true)) {
+                emit entryLinkActivated(target);
+                return;
+            }
+        }
+        const QString text = item->data(0, Qt::UserRole + 1).toString();
+        if (!text.isEmpty()) {
+            emit copyTextRequested(text);
         }
     });
 
@@ -190,6 +236,7 @@ void EntryPreviewWidget::refresh()
         updateEntryGeneralTab();
         updateEntryAdvancedTab();
         updateEntryAutotypeTab();
+        updateEntryLinksTab();
 
         setVisible(!config()->get(Config::GUI_HidePreviewPanel).toBool());
 
@@ -401,6 +448,88 @@ void EntryPreviewWidget::updateEntryGeneralTab()
     m_ui->entryExpirationLabel->setText(expires);
     m_ui->entryTagsList->tags(m_currentEntry->tagList());
     m_ui->entryTagsList->setReadOnly(true);
+
+    // Populate template details table (Credit Card / Bank Account / Identity) when present
+    m_ui->entryTemplateTable->clear();
+    const EntryTemplateId templateId = EntryTemplates::detectFromEntry(m_currentEntry);
+    const EntryTemplateDefinition def = EntryTemplates::definition(templateId);
+    const EntryAttributes* attrs = m_currentEntry->attributes();
+
+    QList<EntryTemplateField> filledFields;
+    for (const auto& field : def.fields) {
+        if (attrs->hasKey(field.key) && !attrs->value(field.key).isEmpty()) {
+            filledFields.append(field);
+        }
+    }
+
+    const bool showTemplate = !filledFields.isEmpty();
+    m_ui->entryTemplateTitleLabel->setVisible(showTemplate);
+    m_ui->entryTemplateTable->setVisible(showTemplate);
+    if (showTemplate) {
+        m_ui->entryTemplateTitleLabel->setText(def.name);
+        m_ui->entryTemplateTable->setRowCount(filledFields.size());
+        m_ui->entryTemplateTable->setColumnCount(3);
+        QFont boldFont;
+        boldFont.setBold(true);
+
+        int totalHeight = 4;
+        for (int i = 0; i < filledFields.size(); ++i) {
+            const auto& field = filledFields.at(i);
+            auto* labelItem = new QTableWidgetItem(field.label);
+            labelItem->setFont(boldFont);
+            labelItem->setTextAlignment(Qt::AlignVCenter | Qt::AlignLeft);
+            m_ui->entryTemplateTable->setItem(i, 0, labelItem);
+
+            const QString resolvedVal = m_currentEntry->resolveMultiplePlaceholders(attrs->value(field.key));
+            const bool isCardNumber =
+                (def.id == EntryTemplateId::CreditCard && field.key == QStringLiteral("Card Number"));
+            const QString displayVal = isCardNumber ? EntryTemplates::formatCardNumber(resolvedVal) : resolvedVal;
+            const QString maskedVal =
+                isCardNumber ? EntryTemplates::maskCardNumberLast4(resolvedVal) : QStringLiteral("\u25cf").repeated(6);
+            QString copyVal = resolvedVal;
+            if (isCardNumber && !resolvedVal.contains(QLatin1Char('{'))) {
+                QString compact = displayVal;
+                compact.remove(QLatin1Char(' '));
+                if (!compact.isEmpty()) {
+                    copyVal = compact;
+                }
+            }
+
+            const bool isProtected = field.isProtected || attrs->isProtected(field.key);
+            if (isProtected) {
+                auto* button = new QToolButton();
+                button->setCheckable(true);
+                button->setChecked(false);
+                button->setIcon(icons()->onOffIcon("password-show", false));
+                button->setProperty("row", i);
+                button->setIconSize({12, 12});
+                connect(button, &QToolButton::clicked, this, [this](bool state) {
+                    auto* btn = qobject_cast<QToolButton*>(sender());
+                    btn->setIcon(icons()->onOffIcon("password-show", state));
+                    auto* valItem = m_ui->entryTemplateTable->item(btn->property("row").toInt(), 2);
+                    valItem->setText(state ? valItem->data(Qt::UserRole + 1).toString()
+                                           : valItem->data(Qt::UserRole + 2).toString());
+                    m_ui->entryTemplateTable->resizeRowToContents(valItem->row());
+                });
+                m_ui->entryTemplateTable->setCellWidget(i, 1, button);
+                m_ui->entryTemplateTable->setItem(i, 2, new QTableWidgetItem(maskedVal));
+            } else {
+                m_ui->entryTemplateTable->setItem(i, 2, new QTableWidgetItem(displayVal));
+            }
+
+            auto* valItem = m_ui->entryTemplateTable->item(i, 2);
+            valItem->setData(Qt::UserRole, copyVal);
+            valItem->setData(Qt::UserRole + 1, displayVal);
+            valItem->setData(Qt::UserRole + 2, maskedVal);
+            valItem->setToolTip(tr("Double click to copy value"));
+            valItem->setTextAlignment(Qt::AlignVCenter | Qt::AlignLeft);
+            m_ui->entryTemplateTable->resizeRowToContents(i);
+            totalHeight += m_ui->entryTemplateTable->rowHeight(i);
+        }
+        m_ui->entryTemplateTable->resizeColumnsToContents();
+        m_ui->entryTemplateTable->setMinimumHeight(qMin(totalHeight, 180));
+        m_ui->entryTemplateTable->setMaximumHeight(qMin(totalHeight, 180));
+    }
 }
 
 void EntryPreviewWidget::updateEntryAdvancedTab()
@@ -489,6 +618,89 @@ void EntryPreviewWidget::updateEntryAutotypeTab()
     setTabEnabled(m_ui->entryTabWidget,
                   m_ui->entryAutotypeTab,
                   m_currentEntry->autoTypeEnabled() && m_currentEntry->groupAutoTypeEnabled());
+}
+
+void EntryPreviewWidget::updateEntryLinksTab()
+{
+    Q_ASSERT(m_currentEntry);
+
+    m_ui->entryLinksTree->clear();
+    const QList<ResolvedEntryLink> links = EntryLinks::allLinks(m_currentEntry);
+    const int tabIndex = m_ui->entryTabWidget->indexOf(m_ui->entryLinksTab);
+    Q_ASSERT(tabIndex != -1);
+
+    const bool hasLinks = !links.isEmpty();
+    m_ui->entryLinksTitleLabel->setVisible(hasLinks);
+    m_ui->entryLinksLabel->setVisible(hasLinks);
+
+    if (!hasLinks) {
+        m_ui->entryLinksLabel->clear();
+        m_ui->entryTabWidget->setTabText(tabIndex, tr("Links"));
+        setTabEnabled(m_ui->entryTabWidget, m_ui->entryLinksTab, false);
+        return;
+    }
+
+    m_ui->entryTabWidget->setTabText(tabIndex, tr("Links (%1)").arg(links.size()));
+    setTabEnabled(m_ui->entryTabWidget, m_ui->entryLinksTab, true);
+
+    QStringList generalChips;
+    generalChips.reserve(links.size());
+
+    QList<QTreeWidgetItem*> items;
+    items.reserve(links.size());
+
+    for (const auto& link : links) {
+        QString title = link.title;
+        if (link.isMissing) {
+            title = QStringLiteral("%1 (%2)").arg(title, tr("Missing"));
+        } else if (link.isRecycled) {
+            title = QStringLiteral("%1 (%2)").arg(title, tr("Recycle Bin"));
+        }
+
+        const QString escapedTitle = title.toHtmlEscaped();
+        const QString roleSuffix =
+            link.relation.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(link.relation.toHtmlEscaped());
+
+        if (link.type == EntryLink::Type::Entry && link.entry && !link.isMissing) {
+            const QString href = QStringLiteral("entry:") + link.entryUuid.toString(QUuid::WithoutBraces);
+            generalChips.append(QStringLiteral("<a href=\"%1\">%2</a>%3").arg(href, escapedTitle, roleSuffix));
+        } else if (link.type == EntryLink::Type::Text) {
+            const QString encoded = QString::fromUtf8(QUrl::toPercentEncoding(link.title));
+            generalChips.append(
+                QStringLiteral("<a href=\"copy:%1\">%2</a>%3").arg(encoded, escapedTitle, roleSuffix));
+        } else {
+            generalChips.append(QStringLiteral("%1%2").arg(escapedTitle, roleSuffix));
+        }
+
+        const QString detail = link.type == EntryLink::Type::Text ? tr("Text service") : link.detail;
+        auto* item = new QTreeWidgetItem({title, detail, link.relation});
+
+        if (link.type == EntryLink::Type::Text) {
+            item->setIcon(0, icons()->icon(QStringLiteral("tag")));
+            item->setData(0, Qt::UserRole + 1, link.title);
+            item->setToolTip(0, tr("Double-click to copy service name"));
+        } else if (link.entry) {
+            item->setIcon(0, QIcon(Icons::entryIconPixmap(link.entry, IconSize::Default)));
+            item->setData(0, Qt::UserRole, link.entryUuid);
+            item->setToolTip(0, tr("Double-click to open linked entry"));
+        } else {
+            item->setIcon(0, icons()->icon(QStringLiteral("dialog-warning")));
+        }
+
+        if (link.isMissing || link.isRecycled) {
+            const QColor mutedColor = palette().color(QPalette::Disabled, QPalette::Text);
+            for (int col = 0; col < 3; ++col) {
+                item->setForeground(col, mutedColor);
+            }
+        }
+
+        items.append(item);
+    }
+
+    m_ui->entryLinksLabel->setText(generalChips.join(QStringLiteral(" &nbsp;\u2022&nbsp; ")));
+    m_ui->entryLinksTree->addTopLevelItems(items);
+    m_ui->entryLinksTree->resizeColumnToContents(0);
+    m_ui->entryLinksTree->resizeColumnToContents(1);
 }
 
 void EntryPreviewWidget::updateGroupHeaderLine()

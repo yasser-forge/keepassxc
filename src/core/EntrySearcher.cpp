@@ -19,6 +19,8 @@
 #include "EntrySearcher.h"
 
 #include "PasswordHealth.h"
+#include "core/EntryLinks.h"
+#include "core/EntryTemplates.h"
 #include "core/Group.h"
 #include "core/Tools.h"
 
@@ -231,12 +233,50 @@ bool EntrySearcher::searchEntryImpl(const Entry* entry)
         case Field::Uuid:
             found = term.regex.match(entry->uuidToHex()).hasMatch();
             break;
-        default:
-            // Terms without a specific field try to match title, username, url, and notes
-            found = term.regex.match(entry->resolvePlaceholder(entry->title())).hasMatch()
+        case Field::Link: {
+            found = false;
+            const QList<ResolvedEntryLink> links = EntryLinks::allLinks(entry);
+            for (const auto& link : links) {
+                if (term.regex.match(link.title).hasMatch() || term.regex.match(link.relation).hasMatch()
+                    || (!link.entryUuid.isNull() && term.regex.match(Tools::uuidToHex(link.entryUuid)).hasMatch())) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                const QList<EntryLink> rawLinks = EntryLinks::fromEntry(entry);
+                for (const auto& rawLink : rawLinks) {
+                    if (term.regex.match(rawLink.label).hasMatch() || term.regex.match(rawLink.relation).hasMatch()
+                        || (!rawLink.targetUuid.isNull()
+                            && term.regex.match(Tools::uuidToHex(rawLink.targetUuid)).hasMatch())) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case Field::Template: {
+            const EntryTemplateId tmplId = EntryTemplates::detectFromEntry(entry);
+            const EntryTemplateDefinition def = EntryTemplates::definition(tmplId);
+            found = term.regex.match(def.idString).hasMatch() || term.regex.match(def.name).hasMatch();
+            break;
+        }
+        default: {
+            // Terms without a specific field try to match title, username, url, tags, notes, and entry links
+            bool linkMatched = false;
+            const QList<EntryLink> links = EntryLinks::fromEntry(entry);
+            for (const auto& link : links) {
+                if (term.regex.match(link.label).hasMatch() || term.regex.match(link.relation).hasMatch()) {
+                    linkMatched = true;
+                    break;
+                }
+            }
+            found = linkMatched || term.regex.match(entry->resolvePlaceholder(entry->title())).hasMatch()
                     || term.regex.match(entry->resolvePlaceholder(entry->username())).hasMatch()
                     || term.regex.match(entry->resolvePlaceholder(entry->url())).hasMatch()
                     || entry->tagList().indexOf(term.regex) != -1 || term.regex.match(entry->notes()).hasMatch();
+        }
         }
 
         // negate the result if exclude:
@@ -266,6 +306,8 @@ void EntrySearcher::parseSearchTerms(const QString& searchString)
         {QStringLiteral("url"), Field::Url},
         {QStringLiteral("group"), Field::Group},
         {QStringLiteral("tag"), Field::Tag},
+        {QStringLiteral("template"), Field::Template},
+        {QStringLiteral("link"), Field::Link},
         {QStringLiteral("is"), Field::Is},
         {QStringLiteral("has"), Field::Has},
         {QStringLiteral("uuid"), Field::Uuid}};

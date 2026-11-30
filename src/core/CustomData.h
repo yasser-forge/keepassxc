@@ -73,6 +73,8 @@ public:
     static const QString FdoSecretsExposedGroup;
     static const QString RandomSlug;
     static const QString RemoteProgramSettings;
+    static const QString EntryLinks;
+    static const QString EntryTemplate;
 
     // Pre-KDBX 4.1
     static const QString ExcludeFromReportsLegacy;

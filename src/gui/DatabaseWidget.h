@@ -22,6 +22,7 @@
 #include <QStackedWidget>
 
 #include "core/Database.h"
+#include "core/EntryTemplates.h"
 #include "core/Group.h"
 #include "core/Metadata.h"
 #include "gui/MessageWidget.h"
@@ -182,6 +183,7 @@ public slots:
 
     void replaceDatabase(QSharedPointer<Database> db);
     void createEntry();
+    void createEntryFromTemplate(EntryTemplateId templateId);
     void cloneEntry();
     void expireSelectedEntries();
     void deleteSelectedEntries();
@@ -223,6 +225,8 @@ public slots:
     void downloadAllFavicons();
     void downloadFaviconInBackground(Entry* entry);
     void openUrlForEntry(Entry* entry);
+    void navigateToEntry(Entry* entry);
+    void quickLinkCurrentEntry();
     void createGroup();
     void cloneGroup();
     void deleteGroup();

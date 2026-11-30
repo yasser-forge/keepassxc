@@ -20,6 +20,7 @@
 
 #include "ReportsPageHealthcheck.h"
 #include "ReportsPageHibp.h"
+#include "ReportsPageLinks.h"
 #include "ReportsPageStatistics.h"
 #ifdef KPXC_FEATURE_BROWSER
 #include "ReportsPageBrowserStatistics.h"
@@ -29,6 +30,7 @@
 #endif
 #include "ReportsWidgetHealthcheck.h"
 #include "ReportsWidgetHibp.h"
+#include "ReportsWidgetLinks.h"
 
 #include "core/Global.h"
 #include "core/Group.h"
@@ -60,6 +62,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_ui(new Ui::ReportsDialog())
     , m_healthPage(new ReportsPageHealthcheck())
     , m_hibpPage(new ReportsPageHibp())
+    , m_linksPage(new ReportsPageLinks())
     , m_statPage(new ReportsPageStatistics())
 #ifdef KPXC_FEATURE_BROWSER
     , m_browserStatPage(new ReportsPageBrowserStatistics())
@@ -72,6 +75,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     connect(m_ui->buttonBox, SIGNAL(rejected()), SLOT(reject()));
     addPage(m_statPage);
     addPage(m_healthPage);
+    addPage(m_linksPage);
 #ifdef KPXC_FEATURE_BROWSER
     addPage(m_passkeysPage);
     addPage(m_browserStatPage);
@@ -87,6 +91,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
 
     connect(m_ui->categoryList, SIGNAL(categoryChanged(int)), m_ui->stackedWidget, SLOT(setCurrentIndex(int)));
     connect(m_healthPage->m_healthWidget, SIGNAL(entryActivated(Entry*)), SLOT(entryActivationSignalReceived(Entry*)));
+    connect(m_linksPage->m_linksWidget, SIGNAL(entryActivated(Entry*)), SLOT(entryActivationSignalReceived(Entry*)));
     connect(m_hibpPage->m_hibpWidget, SIGNAL(entryActivated(Entry*)), SLOT(entryActivationSignalReceived(Entry*)));
 #ifdef KPXC_FEATURE_BROWSER
     connect(m_browserStatPage->m_browserWidget,
@@ -161,6 +166,8 @@ void ReportsDialog::switchToMainView(bool previousDialogAccepted)
     if (previousDialogAccepted) {
         if (m_sender == m_healthPage->m_healthWidget) {
             m_healthPage->m_healthWidget->calculateHealth();
+        } else if (m_sender == m_linksPage->m_linksWidget) {
+            m_linksPage->m_linksWidget->refreshReport();
         } else if (m_sender == m_hibpPage->m_hibpWidget) {
             m_hibpPage->m_hibpWidget->refreshAfterEdit();
         }

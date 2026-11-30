@@ -42,7 +42,9 @@ public:
         Tag,
         Is,
         Has,
-        Uuid
+        Uuid,
+        Link,
+        Template
     };
 
     struct SearchTerm

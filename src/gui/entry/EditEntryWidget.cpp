@@ -40,6 +40,7 @@
 #include "core/Database.h"
 #include "core/Entry.h"
 #include "core/EntryAttributes.h"
+#include "core/EntryTemplates.h"
 #include "core/Group.h"
 #include "core/Metadata.h"
 #include "core/PasswordGenerator.h"
@@ -66,6 +67,7 @@
 #include "gui/entry/AutoTypeAssociationsModel.h"
 #include "gui/entry/EntryAttributesModel.h"
 #include "gui/entry/EntryHistoryModel.h"
+#include "gui/entry/EntryLinksWidget.h"
 
 namespace
 {
@@ -573,6 +575,52 @@ void EditEntryWidget::setupEntryUpdate()
     connect(m_mainUi->urlEdit, SIGNAL(textChanged(QString)), this, SLOT(updateFaviconButtonEnable(QString)));
 #endif
     connect(m_mainUi->tagsList, SIGNAL(tagsEdited()), this, SLOT(setModified()));
+    connect(m_mainUi->templateWidget, &EntryTemplateWidget::templateModified, this, [this] { setModified(true); });
+    connect(m_mainUi->templateWidget, &EntryTemplateWidget::templateChanged, this, [this](EntryTemplateId id) {
+        if (!m_entry || !m_db || m_history) {
+            return;
+        }
+        if (m_create && m_iconsWidget->state().uuid.isNull()) {
+            IconStruct iconStruct = m_iconsWidget->state();
+            iconStruct.number = EntryTemplates::definition(id).iconNumber;
+            m_iconsWidget->load(m_entry->uuid(), m_db, iconStruct, m_mainUi->urlEdit->text());
+        }
+    });
+    connect(m_mainUi->templateWidget,
+            &EntryTemplateWidget::expirySyncRequested,
+            this,
+            [this](const QDateTime& expiryDateTime) {
+                if (!m_entry || m_history || !expiryDateTime.isValid()) {
+                    return;
+                }
+                m_mainUi->expireCheck->setChecked(true);
+                m_mainUi->expireDatePicker->setDateTime(expiryDateTime);
+            });
+    connect(m_mainUi->linksWidget, &EntryLinksWidget::linksModified, this, [this] { setModified(true); });
+    connect(m_mainUi->usernameComboBox->lineEdit(),
+            &QLineEdit::textChanged,
+            m_mainUi->linksWidget,
+            &EntryLinksWidget::setCurrentUsernameHint);
+    connect(m_mainUi->linksWidget, &EntryLinksWidget::entryLinked, this, [this](Entry* targetEntry) {
+        if (!targetEntry || m_history) {
+            return;
+        }
+        if (m_mainUi->usernameComboBox->lineEdit()->text().trimmed().isEmpty()
+            && !targetEntry->username().trimmed().isEmpty()) {
+            const QString ref = EntryLinks::usernameReference(targetEntry);
+            if (!ref.isEmpty()) {
+                m_mainUi->usernameComboBox->lineEdit()->setText(ref);
+            }
+        }
+    });
+    connect(m_mainUi->linksWidget,
+            &EntryLinksWidget::useReferenceUsernameRequested,
+            this,
+            [this](const QString& ref) {
+                if (!m_history && !ref.isEmpty()) {
+                    m_mainUi->usernameComboBox->lineEdit()->setText(ref);
+                }
+            });
     connect(m_mainUi->expireCheck, SIGNAL(toggled(bool)), this, SLOT(setModified()));
     connect(m_mainUi->expireDatePicker, SIGNAL(dateTimeChanged(QDateTime)), this, SLOT(setModified()));
     connect(m_mainUi->notesEdit, SIGNAL(textChanged()), this, SLOT(setModified()));
@@ -1027,8 +1075,9 @@ void EditEntryWidget::loadEntry(Entry* entry,
     // Force the user to Save/Discard new entries
     showApplyButton(!m_create);
 
-    // Set an initial password for new entries if the option is enabled
-    if (create && config()->get(Config::AutoGeneratePasswordForNewEntries).toBool()) {
+    // Set an initial password for new entries if the option is enabled (standard login entries only)
+    if (create && EntryTemplates::detectFromEntry(entry) == EntryTemplateId::Standard
+        && config()->get(Config::AutoGeneratePasswordForNewEntries).toBool()) {
         PasswordGenerator generator;
         generator.loadSettingsFromConfig();
         if (!generator.isValid()) {
@@ -1086,6 +1135,8 @@ void EditEntryWidget::setForms(Entry* entry, bool restore)
     m_advancedUi->excludeReportsCheckBox->setChecked(entry->excludeFromReports());
     setupColorButton(true, entry->foregroundColor());
     setupColorButton(false, entry->backgroundColor());
+    m_mainUi->linksWidget->setEntry(entry, m_db, m_customData.data());
+    m_mainUi->linksWidget->setReadOnly(m_history);
     m_iconsWidget->setEnabled(!m_history);
     m_autoTypeUi->sequenceEdit->setReadOnly(m_history);
     m_autoTypeUi->windowTitleCombo->lineEdit()->setReadOnly(m_history);
@@ -1117,6 +1168,8 @@ void EditEntryWidget::setForms(Entry* entry, bool restore)
 
     m_advancedUi->attachmentsWidget->linkAttachments(m_attachments.data());
     m_entryAttributes->copyCustomKeysFrom(entry->attributes());
+    m_mainUi->templateWidget->setEntry(entry, m_entryAttributes, m_customData.data());
+    m_mainUi->templateWidget->setReadOnly(m_history);
 
     if (m_attributesModel->rowCount() != 0) {
         m_advancedUi->attributesView->setCurrentIndex(m_attributesModel->index(0, 0));
@@ -1468,6 +1521,8 @@ void EditEntryWidget::clear()
 #endif
     m_attachments->clear();
     m_customData->clear();
+    m_mainUi->templateWidget->clear();
+    m_mainUi->linksWidget->clear();
     m_autoTypeAssoc->clear();
     m_historyModel->clear();
     m_iconsWidget->reset();

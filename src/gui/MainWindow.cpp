@@ -39,6 +39,8 @@
 #include "Clipboard.h"
 #include "autotype/AutoType.h"
 #include "core/InactivityTimer.h"
+#include "core/EntryLinks.h"
+#include "core/EntryTemplates.h"
 #include "core/Resources.h"
 #include "core/Tools.h"
 #include "gui/AboutDialog.h"
@@ -137,6 +139,10 @@ MainWindow::MainWindow()
     m_entryContextMenu->addAction(m_ui->menuEntryCopyAttribute->menuAction());
     m_entryContextMenu->addAction(m_ui->menuEntryTotp->menuAction());
     m_entryContextMenu->addAction(m_ui->menuTags->menuAction());
+    m_entryLinksMenu = new QMenu(tr("Links"), this);
+    m_entryLinksMenu->setIcon(icons()->icon(QStringLiteral("preferences-system-network-sharing")));
+    connect(m_entryLinksMenu, &QMenu::aboutToShow, this, &MainWindow::updateEntryLinksMenu);
+    m_entryContextMenu->addAction(m_entryLinksMenu->menuAction());
     m_entryContextMenu->addSeparator();
     m_entryContextMenu->addAction(m_ui->actionEntryAutoType);
     m_entryContextMenu->addSeparator();
@@ -150,6 +156,50 @@ MainWindow::MainWindow()
     m_entryContextMenu->addAction(m_ui->actionEntryClone);
     m_entryContextMenu->addAction(m_ui->actionEntryDelete);
     m_entryContextMenu->addAction(m_ui->actionEntryNew);
+
+    m_newFromTemplateMenu = new QMenu(tr("New from Template"), this);
+    m_newFromTemplateMenu->setIcon(icons()->icon(QStringLiteral("entry-new")));
+
+    auto* devTemplatesMenu = new QMenu(tr("Developer & IT"), m_newFromTemplateMenu);
+    devTemplatesMenu->setIcon(icons()->icon(QStringLiteral("preferences-other")));
+    auto* personalTemplatesMenu = new QMenu(tr("Personal & Records"), m_newFromTemplateMenu);
+    personalTemplatesMenu->setIcon(icons()->icon(QStringLiteral("document-properties")));
+
+    for (const auto& def : EntryTemplates::allTemplates()) {
+        QMenu* targetMenu = m_newFromTemplateMenu;
+        if (def.category == EntryTemplateCategory::DeveloperIT) {
+            targetMenu = devTemplatesMenu;
+        } else if (def.category == EntryTemplateCategory::Personal) {
+            targetMenu = personalTemplatesMenu;
+        }
+        QAction* tmplAction = targetMenu->addAction(QIcon(databaseIcons()->icon(def.iconNumber)), def.name);
+        const EntryTemplateId tmplId = def.id;
+        connect(tmplAction, &QAction::triggered, this, [this, tmplId] {
+            if (auto* dbWidget = m_ui->tabWidget->currentDatabaseWidget()) {
+                dbWidget->createEntryFromTemplate(tmplId);
+            }
+        });
+        if (def.id == EntryTemplateId::Standard) {
+            m_newFromTemplateMenu->addSeparator();
+        }
+    }
+    m_newFromTemplateMenu->addSeparator();
+    m_newFromTemplateMenu->addMenu(devTemplatesMenu);
+    m_newFromTemplateMenu->addMenu(personalTemplatesMenu);
+    m_entryContextMenu->addAction(m_newFromTemplateMenu->menuAction());
+    m_ui->menuEntries->insertMenu(m_ui->actionEntryEdit, m_newFromTemplateMenu);
+
+    if (auto* newEntryButton = qobject_cast<QToolButton*>(m_ui->toolBar->widgetForAction(m_ui->actionEntryNew))) {
+        newEntryButton->setMenu(m_newFromTemplateMenu);
+        newEntryButton->setPopupMode(QToolButton::MenuButtonPopup);
+        auto* templateMenuShortcut = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+N")), this);
+        connect(templateMenuShortcut, &QShortcut::activated, this, [this, newEntryButton] {
+            if (m_newFromTemplateMenu && m_newFromTemplateMenu->isEnabled() && newEntryButton->isVisible()) {
+                newEntryButton->showMenu();
+            }
+        });
+    }
+
     m_entryContextMenu->addSeparator();
     m_entryContextMenu->addAction(m_ui->actionEntryMoveUp);
     m_entryContextMenu->addAction(m_ui->actionEntryMoveDown);
@@ -162,6 +212,7 @@ MainWindow::MainWindow()
 
     m_entryNewContextMenu = new QMenu(this);
     m_entryNewContextMenu->addAction(m_ui->actionEntryNew);
+    m_entryNewContextMenu->addAction(m_newFromTemplateMenu->menuAction());
 
     connect(m_ui->menuRemoteSync, &QMenu::aboutToShow, this, &MainWindow::updateRemoteSyncMenuEntries);
 
@@ -819,6 +870,54 @@ void MainWindow::updateSetTagsMenu()
     }
 }
 
+void MainWindow::updateEntryLinksMenu()
+{
+    m_entryLinksMenu->clear();
+
+    auto* dbWidget = m_ui->tabWidget->currentDatabaseWidget();
+    Entry* entry = dbWidget ? dbWidget->currentSelectedEntry() : nullptr;
+    if (!dbWidget || !entry) {
+        auto* emptyAction = m_entryLinksMenu->addAction(tr("No Linked Entries"));
+        emptyAction->setEnabled(false);
+        return;
+    }
+
+    auto* linkAction = m_entryLinksMenu->addAction(
+        icons()->icon(QStringLiteral("preferences-system-network-sharing")), tr("Link to..."));
+    linkAction->setEnabled(!entry->isRecycled());
+    connect(linkAction, &QAction::triggered, dbWidget, &DatabaseWidget::quickLinkCurrentEntry);
+    m_entryLinksMenu->addSeparator();
+
+    const QList<ResolvedEntryLink> links = EntryLinks::allLinks(entry);
+    if (links.isEmpty()) {
+        auto* emptyAction = m_entryLinksMenu->addAction(tr("No Linked Entries"));
+        emptyAction->setEnabled(false);
+        return;
+    }
+
+    for (const auto& link : links) {
+        const QString text =
+            link.relation.isEmpty() ? link.title : QStringLiteral("%1 (%2)").arg(link.title, link.relation);
+        if (link.type == EntryLink::Type::Entry && link.entry) {
+            QAction* action =
+                m_entryLinksMenu->addAction(QIcon(Icons::entryIconPixmap(link.entry, IconSize::Default)), text);
+            QPointer<Entry> target = link.entry;
+            connect(action, &QAction::triggered, dbWidget, [dbWidget, target] {
+                if (target) {
+                    dbWidget->navigateToEntry(target);
+                }
+            });
+        } else if (link.type == EntryLink::Type::Text) {
+            QAction* action = m_entryLinksMenu->addAction(icons()->icon(QStringLiteral("tag")),
+                                                          QStringLiteral("%1 [%2]").arg(text, tr("Copy")));
+            const QString copyText = link.title;
+            connect(action, &QAction::triggered, dbWidget, [dbWidget, copyText] {
+                dbWidget->setClipboardTextAndMinimize(copyText);
+            });
+        }
+    }
+}
+
 void MainWindow::openRecentDatabase(QAction* action)
 {
     openDatabase(action->data().toString());
@@ -890,6 +989,7 @@ void MainWindow::updateMenuActionState()
         (groupSelected && dbWidget->currentEntryIndex() == dbWidget->currentGroup()->entries().size() - 1);
 
     m_ui->actionEntryNew->setEnabled(inDatabase && !inRecycleBin);
+    m_newFromTemplateMenu->setEnabled(inDatabase && !inRecycleBin);
     m_ui->actionEntryClone->setEnabled(singleEntrySelected && !inRecycleBin);
     m_ui->actionEntryEdit->setEnabled(singleEntrySelected);
     m_ui->actionEntryExpire->setEnabled(multiEntrySelected);
@@ -926,6 +1026,7 @@ void MainWindow::updateMenuActionState()
     m_ui->menuEntryCopyAttribute->setEnabled(singleEntryOrEditing);
     m_ui->menuEntryTotp->setEnabled(singleEntrySelected);
     m_ui->menuTags->setEnabled(multiEntrySelected);
+    m_entryLinksMenu->setEnabled(singleEntrySelected);
     // Handle tear-off tags menu
     if (m_ui->menuTags->isTearOffMenuVisible()) {
         if (!databaseUnlocked) {

@@ -32,3 +32,10 @@ out/
 # vcpkg
 vcpkg_installed*/
 
+# Local databases, key files, configs, and installer logs
+*.kdbx
+*.keyx
+*.ini
+*.log
+.gitrev
+

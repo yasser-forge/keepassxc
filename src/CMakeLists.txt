@@ -29,7 +29,9 @@ set(core_SOURCES
         core/Entry.cpp
         core/EntryAttachments.cpp
         core/EntryAttributes.cpp
+        core/EntryLinks.cpp
         core/EntryPlaceholders.cpp
+        core/EntryTemplates.cpp
         core/EntrySearcher.cpp
         core/FileWatcher.cpp
         core/Group.cpp
@@ -162,7 +164,10 @@ set(gui_SOURCES
         gui/entry/attachments/TextAttachmentsEditWidget.cpp
         gui/entry/attachments/AttachmentWidget.cpp
         gui/entry/EntryHistoryModel.cpp
+        gui/entry/EntryLinkDialog.cpp
+        gui/entry/EntryLinksWidget.cpp
         gui/entry/EntryModel.cpp
+        gui/entry/EntryTemplateWidget.cpp
         gui/entry/EntryView.cpp
         gui/export/ExportDialog.cpp
         gui/group/EditGroupWidget.cpp
@@ -194,6 +199,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageHibp.cpp
         gui/reports/ReportsWidgetStatistics.cpp
         gui/reports/ReportsPageStatistics.cpp
+        gui/reports/ReportsWidgetLinks.cpp
+        gui/reports/ReportsPageLinks.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp

@@ -1,5 +1,14 @@
 # <img src="https://keepassxc.org/assets/img/keepassxc.svg" width="40" height="40"/> KeePassXC
 
+> **Note (Unofficial Modified Fork):** This repository is a personal customized fork based on **KeePassXC 2.8.0** (GPLv2 / GPLv3), not an official release of the KeePassXC team.
+>
+> **Custom Enhancements Added on Top of 2.8.0:**
+> - **Categorized Entry Templates:** Structured templates (Credit/Debit Card, Bank Account, Identity, Secure Note, Wi-Fi/Router, API Credential, Server/Database, Software License, Membership, Medical Record) with quick creation menus and toolbar/shortcut (`Ctrl+Alt+N`).
+> - **Smart Credit Card Helpers:** Automatic card brand detection, last-4 masked preview (`•••• •••• •••• 1234`), and space-free clipboard copy on double-click.
+> - **Expiry Sync:** One-click sync from template expiration/renewal dates (`MM/YY`, `YYYY-MM-DD`) to entry expiration.
+> - **Bidirectional Entry Links & Reports:** Link entries or external service names with roles, navigate/copy via context menus, `{REF}` username sharing, and a **Links & Recovery** database report.
+> - **Search Filters & Arabic Translations:** Added `template:` / `te:` and `link:` / `l:` search terms, plus updated Arabic (`share/translations/keepassxc_ar.ts`) translations.
+
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/6326/badge)](https://bestpractices.coreinfrastructure.org/projects/6326)
 [![TeamCity Build Status](https://ci.keepassxc.org/app/rest/builds/buildType:\(project:KeepassXC\)/statusIcon)](https://ci.keepassxc.org/?guest=1)
 [![codecov](https://codecov.io/gh/keepassxreboot/keepassxc/branch/develop/graph/badge.svg)](https://codecov.io/gh/keepassxreboot/keepassxc)

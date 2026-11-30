@@ -46,6 +46,7 @@ public slots:
 
 signals:
     void entryUrlActivated(Entry* entry);
+    void entryLinkActivated(Entry* entry);
     void copyTextRequested(const QString& text);
 
 protected:
@@ -57,6 +58,7 @@ private slots:
     void updateEntryGeneralTab();
     void updateEntryAdvancedTab();
     void updateEntryAutotypeTab();
+    void updateEntryLinksTab();
     void setUsernameVisible(bool state);
     void setPasswordVisible(bool state);
     void setEntryNotesVisible(bool state);
